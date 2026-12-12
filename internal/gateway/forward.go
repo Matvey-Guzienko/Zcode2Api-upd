@@ -89,7 +89,6 @@ func (s *Server) routeAnthropic(w http.ResponseWriter, r *http.Request, body []b
 walk:
 	for {
 		skip := map[int64]bool{}
-		extra := r.Header
 		for tried := 0; tried < maxTry; tried++ {
 			acc, err := s.pickExcept(model, skip)
 			if err != nil || acc == nil {
@@ -104,7 +103,7 @@ walk:
 					dumped = true
 				}
 				log.Printf("POST chat model=%s acc=%s %db", model, maskJWT(acc.JWT), len(payload))
-				resp, err := s.up.PostMessages(r.Context(), acc.JWT, acc.DeviceMid, payload, extra)
+				resp, err := s.up.PostMessages(r.Context(), acc.JWT, acc.DeviceMid, payload, nil)
 				if err != nil {
 					// the client hung up: nothing downstream can succeed — no strike,
 					// no account switch, stop quietly (the write to a dead
